@@ -1,0 +1,483 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'prachi.12610118@vit.edu'
+      );
+    }
+
+    // Entity validation blueprints
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'publicHandle', 'leaderboardOptIn',
+          'preferredLanguage', 'xp', 'level', 'streak',
+          'questionsAttempted', 'correctAnswers', 'badges',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'publicHandle', 'leaderboardOptIn',
+          'preferredLanguage', 'xp', 'level', 'streak', 'lastActiveDate',
+          'questionsAttempted', 'correctAnswers', 'badges', 'categoryStats',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.publicHandle is string && data.publicHandle.size() >= 2 && data.publicHandle.size() <= 32 &&
+        data.publicHandle.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.leaderboardOptIn is bool &&
+        data.preferredLanguage in ['en', 'hi'] &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+        data.level is int && data.level >= 1 && data.level <= 100 &&
+        data.streak is int && data.streak >= 0 && data.streak <= 3650 &&
+        (!('lastActiveDate' in data) || (data.lastActiveDate is string && data.lastActiveDate.size() <= 20)) &&
+        data.questionsAttempted is int && data.questionsAttempted >= 0 && data.questionsAttempted <= 100000 &&
+        data.correctAnswers is int && data.correctAnswers >= 0 && data.correctAnswers <= data.questionsAttempted &&
+        data.badges is list && data.badges.size() <= 20 &&
+        (data.badges.size() == 0 || data.badges[0] is string) &&
+        (!('categoryStats' in data) || (data.categoryStats is map && data.categoryStats.keys().size() <= 15)) &&
+        (!('gamifiedStats' in data) || (data.gamifiedStats is map && data.gamifiedStats.keys().size() <= 15)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'consentAccepted', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'consentAccepted', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.consentAccepted is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScanRecord(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'contentType', 'snippet', 'riskScore',
+          'riskCategory', 'confidence', 'scamCategory', 'indicators',
+          'explanation', 'recommendedAction', 'isDemo', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'contentType', 'snippet', 'riskScore',
+          'riskCategory', 'confidence', 'scamCategory', 'indicators',
+          'explanation', 'recommendedAction', 'isDemo', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.contentType in ['url', 'sms', 'whatsapp', 'email', 'social', 'other'] &&
+        data.snippet is string && data.snippet.size() >= 1 && data.snippet.size() <= 1500 &&
+        data.riskScore is int && data.riskScore >= 0 && data.riskScore <= 100 &&
+        data.riskCategory in ['Low', 'Medium', 'High', 'Critical'] &&
+        data.confidence in ['Low', 'Moderate', 'High'] &&
+        data.scamCategory is string && data.scamCategory.size() >= 1 && data.scamCategory.size() <= 100 &&
+        data.indicators is list && data.indicators.size() <= 20 &&
+        (data.indicators.size() == 0 || data.indicators[0] is string) &&
+        data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 2000 &&
+        data.recommendedAction is string && data.recommendedAction.size() >= 1 && data.recommendedAction.size() <= 1000 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFraudReport(data) {
+      return data.keys().hasAll([
+          'id', 'referenceId', 'userId', 'category', 'description',
+          'incidentDate', 'suspectedTarget', 'financialLoss', 'evidenceSummary',
+          'consentGiven', 'status', 'moderationNote', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'referenceId', 'userId', 'category', 'description',
+          'incidentDate', 'suspectedTarget', 'financialLoss', 'evidenceSummary',
+          'consentGiven', 'status', 'moderationNote', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.referenceId is string && data.referenceId.size() >= 6 && data.referenceId.size() <= 40 &&
+        data.referenceId.matches('^CS-[A-Z0-9\\-]+$') &&
+        isValidId(data.userId) &&
+        data.category in [
+          'UPI Fraud', 'Banking Scam', 'Phishing', 'Fake Customer Care',
+          'Social Media Fraud', 'Investment Scam', 'Online Shopping Fraud',
+          'Identity Impersonation', 'Other'
+        ] &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 3000 &&
+        data.incidentDate is string && data.incidentDate.size() >= 4 && data.incidentDate.size() <= 40 &&
+        data.suspectedTarget is string && data.suspectedTarget.size() <= 300 &&
+        (data.financialLoss is int || data.financialLoss is float) &&
+        data.financialLoss >= 0 && data.financialLoss <= 100000000 &&
+        data.evidenceSummary is list && data.evidenceSummary.size() <= 5 &&
+        (data.evidenceSummary.size() == 0 || data.evidenceSummary[0] is string) &&
+        data.consentGiven == true &&
+        data.status in [
+          'Draft', 'Submitted to CyberShield', 'Under Review',
+          'Additional Information Required', 'Resolved', 'Closed'
+        ] &&
+        data.moderationNote is string && data.moderationNote.size() <= 1000 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUpiReport(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'upiId', 'reason', 'description',
+          'incidentDate', 'moderationStatus', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'upiId', 'reason', 'description',
+          'incidentDate', 'moderationStatus', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.upiId is string && data.upiId.size() >= 5 && data.upiId.size() <= 120 &&
+        data.upiId.matches('^[a-zA-Z0-9._\\-]+@[a-zA-Z0-9]+$') &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 120 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        data.incidentDate is string && data.incidentDate.size() <= 40 &&
+        data.moderationStatus in ['user_submitted', 'moderator_reviewed', 'officially_verified', 'dismissed'] &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityThreat(data) {
+      return data.keys().hasAll([
+          'id', 'threatType', 'maskedIndicator', 'lookupKey', 'category',
+          'tactic', 'verificationTier', 'reportCount', 'region', 'summary',
+          'isDemo', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'threatType', 'maskedIndicator', 'lookupKey', 'category',
+          'tactic', 'verificationTier', 'reportCount', 'region', 'summary',
+          'isDemo', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.threatType in ['upi', 'domain', 'message_pattern'] &&
+        data.maskedIndicator is string && data.maskedIndicator.size() >= 3 && data.maskedIndicator.size() <= 160 &&
+        data.lookupKey is string && data.lookupKey.size() >= 3 && data.lookupKey.size() <= 160 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 100 &&
+        data.tactic is string && data.tactic.size() >= 2 && data.tactic.size() <= 120 &&
+        data.verificationTier in ['user_submitted', 'moderator_reviewed', 'officially_verified'] &&
+        data.reportCount is int && data.reportCount >= 1 && data.reportCount <= 1000000 &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 80 &&
+        data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 600 &&
+        data.isDemo is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQuizQuestion(data) {
+      return data.keys().hasAll([
+          'id', 'category', 'difficulty', 'type', 'prompt',
+          'options', 'correctIndex', 'explanation', 'safetyTip',
+          'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'difficulty', 'type', 'prompt', 'scenario',
+          'options', 'correctIndex', 'explanation', 'safetyTip',
+          'createdBy', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 100 &&
+        data.difficulty in ['Beginner', 'Intermediate', 'Advanced'] &&
+        data.type in ['mcq', 'true_false', 'identify_scam', 'find_element', 'what_would_you_do', 'phishing_sim'] &&
+        data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 600 &&
+        (!('scenario' in data) || (data.scenario is string && data.scenario.size() <= 1000)) &&
+        data.options is list && data.options.size() >= 2 && data.options.size() <= 6 &&
+        data.options[0] is string &&
+        data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.options.size() &&
+        data.explanation is string && data.explanation.size() >= 5 && data.explanation.size() <= 1000 &&
+        data.safetyTip is string && data.safetyTip.size() >= 5 && data.safetyTip.size() <= 500 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'questionId', 'category', 'difficulty',
+          'isCorrect', 'xpEarned', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'questionId', 'category', 'difficulty',
+          'isCorrect', 'xpEarned', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 128 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 100 &&
+        data.difficulty in ['Beginner', 'Intermediate', 'Advanced'] &&
+        data.isCorrect is bool &&
+        data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'message', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'title', 'message', 'read', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminAuditLog(data) {
+      return data.keys().hasAll([
+          'id', 'adminUid', 'adminEmail', 'action', 'targetCollection',
+          'targetId', 'details', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'adminUid', 'adminEmail', 'action', 'targetCollection',
+          'targetId', 'details', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.adminUid) &&
+        data.adminEmail is string && data.adminEmail.size() >= 3 && data.adminEmail.size() <= 254 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 120 &&
+        data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 80 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection validation document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().uid == userId && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Privacy-safe user profiles & isolated PII subcollection
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && (existing().uid == request.auth.uid || existing().leaderboardOptIn == true));
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().xp == 0 && incoming().level == 1 &&
+        incoming().questionsAttempted == 0 && incoming().correctAnswers == 0 &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) && (
+              // Action: Update profile preferences
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'publicHandle', 'leaderboardOptIn', 'preferredLanguage', 'updatedAt']) ||
+              // Action: Record Academy & Gamified learning progress
+              incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'level', 'streak', 'lastActiveDate', 'questionsAttempted', 'correctAnswers', 'badges', 'categoryStats', 'gamifiedStats', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /private/info {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().uid == userId &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'consentAccepted', 'updatedAt']) &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Saved suspicious activity scans
+    match /scans/{scanId} {
+      allow get: if isValidId(scanId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(scanId) &&
+        isValidScanRecord(incoming()) &&
+        incoming().id == scanId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(scanId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+    }
+
+    // Cyber fraud reports with tiered moderation lifecycle
+    match /fraudReports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(reportId) &&
+        isValidFraudReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status in ['Draft', 'Submitted to CyberShield'] &&
+        incoming().moderationNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(reportId) &&
+        isValidFraudReport(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().referenceId == existing().referenceId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Tier 1: Verified Admin can moderate status and moderationNote
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'moderationNote', 'updatedAt'])) ||
+          // Tier 2: Owner can edit or submit only while in Draft (cannot alter terminal or submitted records)
+          (existing().userId == request.auth.uid &&
+           existing().status == 'Draft' &&
+           incoming().status in ['Draft', 'Submitted to CyberShield'] &&
+           incoming().moderationNote == existing().moderationNote &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'category', 'description', 'incidentDate', 'suspectedTarget',
+             'financialLoss', 'evidenceSummary', 'status', 'updatedAt'
+           ]))
+        );
+      allow delete: if isValidId(reportId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid && existing().status == 'Draft'));
+    }
+
+    // Suspicious UPI reports
+    match /upiReports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(reportId) &&
+        isValidUpiReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().userId == request.auth.uid &&
+        incoming().moderationStatus == 'user_submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(reportId) &&
+        isValidUpiReport(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().upiId == existing().upiId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['moderationStatus', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    // Privacy-safe masked community threat intelligence
+    match /communityThreats/{threatId} {
+      allow get: if isValidId(threatId);
+      allow list: if existing().verificationTier in ['user_submitted', 'moderator_reviewed', 'officially_verified'];
+      allow create: if isVerifiedUser() && isValidId(threatId) &&
+        isValidCommunityThreat(incoming()) &&
+        incoming().id == threatId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().verificationTier == 'user_submitted' &&
+        incoming().reportCount == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(threatId) &&
+        isValidCommunityThreat(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['verificationTier', 'reportCount', 'summary', 'category', 'tactic', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(threatId);
+    }
+
+    // Admin-managed supplementary quiz questions
+    match /quizQuestions/{questionId} {
+      allow get: if isValidId(questionId) && isSignedIn();
+      allow list: if isSignedIn() && existing().difficulty in ['Beginner', 'Intermediate', 'Advanced'];
+      allow create: if isAdmin() && isValidId(questionId) &&
+        isValidQuizQuestion(incoming()) &&
+        incoming().id == questionId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(questionId) &&
+        isValidQuizQuestion(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['category', 'difficulty', 'type', 'prompt', 'scenario', 'options', 'correctIndex', 'explanation', 'safetyTip']);
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    // Immutable quiz attempts
+    match /quizAttempts/{attemptId} {
+      allow get: if isValidId(attemptId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(attemptId) &&
+        isValidQuizAttempt(incoming()) &&
+        incoming().id == attemptId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // User notifications
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(notifId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == notifId &&
+        (isAdmin() || incoming().userId == request.auth.uid) &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(notifId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().title == existing().title &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        (isAdmin() || existing().userId == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(notifId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+    }
+
+    // Immutable admin audit logs
+    match /adminAuditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) &&
+        isValidAdminAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().adminUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

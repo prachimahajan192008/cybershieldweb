@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #F0F0F0;
+    color: #0B1020;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0356E8;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warp Studio Optical Gallery Canvas */
+.studio-canvas-bg {
+  background-color: #F0F0F0;
+  background-image:
+    radial-gradient(ellipse 68% 40% at 18% 0%, rgba(18, 176, 232, 0.08), transparent 60%),
+    radial-gradient(ellipse 52% 36% at 86% 4%, rgba(131, 88, 246, 0.07), transparent 58%);
+}
+
+/* Luminous B-spline-inspired mesh surfaces matching the WarpCarousel card palettes */
+.warp-mesh-sapphire {
+  background:
+    radial-gradient(circle at 88% 82%, rgba(113, 220, 255, 0.72), transparent 54%),
+    radial-gradient(circle at 18% 92%, rgba(3, 101, 255, 0.8), transparent 55%),
+    radial-gradient(circle at 55% 42%, rgba(22, 117, 253, 0.55), transparent 62%),
+    linear-gradient(145deg, #021831 0%, #031934 38%, #0c2e8f 76%, #0356e8 100%);
+}
+
+.warp-mesh-orchid {
+  background:
+    radial-gradient(circle at 80% 72%, rgba(226, 163, 255, 0.65), transparent 52%),
+    radial-gradient(circle at 22% 22%, rgba(131, 88, 246, 0.75), transparent 58%),
+    linear-gradient(145deg, #261b48 0%, #3b006e 48%, #6f15b9 84%, #8358f6 100%);
+}
+
+.warp-mesh-solar {
+  background:
+    radial-gradient(circle at 85% 22%, rgba(255, 216, 82, 0.72), transparent 50%),
+    radial-gradient(circle at 14% 85%, rgba(243, 152, 59, 0.75), transparent 54%),
+    radial-gradient(circle at 48% 55%, rgba(111, 163, 31, 0.62), transparent 60%),
+    linear-gradient(145deg, #255b0c 0%, #46821d 36%, #b88b44 74%, #ef6b36 100%);
+}
+
+.warp-mesh-crimson {
+  background:
+    radial-gradient(circle at 18% 45%, rgba(255, 111, 144, 0.68), transparent 52%),
+    radial-gradient(circle at 88% 82%, rgba(220, 24, 74, 0.8), transparent 56%),
+    linear-gradient(145deg, #2f0110 0%, #48001c 42%, #8c0033 76%, #dc184a 100%);
+}
+
+/* Chromatic optical edge glow on studio cards */
+.studio-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

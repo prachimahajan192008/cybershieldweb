@@ -1,0 +1,6 @@
+{
+  "name": "CyberShield",
+  "description": "AI-powered cybersecurity, transparent rule-based scam detection, UPI safety, fraud reporting with manual review override, J.A.R.V.I.S. vs U.L.T.R.O.N. Digital Defence Protocol, and interactive awareness academy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
