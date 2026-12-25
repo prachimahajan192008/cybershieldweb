@@ -495,7 +495,7 @@ export const ReportReviewModal: React.FC<ReportReviewModalProps> = ({
                       onChange={(e) => setReviewerReason(e.target.value)}
                       placeholder={
                         selectedClassification === 'legitimate'
-                          ? 'e.g., Verified official institutional HTTPS domain (portal.vit.edu) and semester IT notice; automated urgency rules caused a false positive.'
+                          ? 'e.g., Verified official institutional HTTPS domain (portal.northbridge-univ.edu) and semester IT notice; automated urgency rules caused a false positive.'
                           : selectedClassification === 'inconclusive'
                             ? 'e.g., Shortened URL destination and sender headers unverified; holding unresolved until reporter supplies full headers.'
                             : 'e.g., Confirmed malicious credential harvesting domain targeting banking OTPs.'
@@ -513,7 +513,7 @@ export const ReportReviewModal: React.FC<ReportReviewModalProps> = ({
                       onClick={() => {
                         setSelectedClassification('legitimate');
                         setReviewerReason(
-                          'Verified official institutional HTTPS domain (portal.vit.edu) and legitimate scheduled IT notice. Automated urgency/password rules triggered a false positive; clearing to J.A.R.V.I.S. while retaining original automated score.'
+                          'Verified official institutional HTTPS domain (portal.northbridge-univ.edu) and legitimate scheduled IT notice. Automated urgency/password rules triggered a false positive; clearing to J.A.R.V.I.S. while retaining original automated score.'
                         );
                       }}
                       className="font-medium text-emerald-700 underline-offset-4 hover:underline"

@@ -33,7 +33,7 @@ export const CHECKER_PRESETS: CheckerPreset[] = [
     tag: 'Phase 2 Demo',
     contentType: 'email',
     content:
-      'URGENT ACTION REQUIRED: IT Security Notice — Your VIT campus account password expires within 24 hours. Please reset your expiring campus password immediately at https://portal.vit.edu/account-security to avoid suspension.',
+      'URGENT ACTION REQUIRED: IT Security Notice — Your campus account password expires within 24 hours. Please reset your expiring campus password immediately at https://portal.northbridge-univ.edu/account-security to avoid suspension.',
     hint: 'Legitimate institutional email that trips automated urgency & password rules — ideal for testing false-positive review.',
   },
   {
@@ -77,7 +77,7 @@ export const CHECKER_PRESETS: CheckerPreset[] = [
 export function createInitialFraudReports(): FraudReport[] {
   // 1. Flagged False Positive — Awaiting Reviewer Classification (Hero Phase 2 Demo)
   const fpContent =
-    'URGENT ACTION REQUIRED: IT Security Notice — Your VIT campus account password expires within 24 hours. Please reset your expiring campus password immediately at https://portal.vit.edu/account-security to avoid suspension.';
+    'URGENT ACTION REQUIRED: IT Security Notice — Your campus account password expires within 24 hours. Please reset your expiring campus password immediately at https://portal.northbridge-univ.edu/account-security to avoid suspension.';
   const fpAuto = {
     ...analyzeContentWithRules(fpContent, 'email'),
     id: 'SCAN-FP01',
@@ -124,11 +124,11 @@ export function createInitialFraudReports(): FraudReport[] {
     {
       id: 'rep-fp-01',
       referenceId: 'CS-20261208-FP01',
-      title: 'VIT Campus Password Rotation Notice (Disputed Flag)',
+      title: 'Campus Password Rotation Notice (Disputed Flag)',
       category: 'Phishing',
       contentType: 'email',
       content: fpContent,
-      suspectedTarget: 'https://portal.vit.edu/account-security',
+      suspectedTarget: 'https://portal.northbridge-univ.edu/account-security',
       incidentDate: '2026-12-08',
       financialLoss: 0,
       reporterNote:
@@ -142,7 +142,7 @@ export function createInitialFraudReports(): FraudReport[] {
         reviewedAt: null,
         reviewRequested: true,
         reviewRequestReason:
-          'This email points to our official HTTPS university domain (portal.vit.edu). Requesting human review for potential automated false positive.',
+          'This email points to our official HTTPS university domain (portal.northbridge-univ.edu). Requesting human review for potential automated false positive.',
         reviewRequestedAt: '2026-12-08T08:28:00.000Z',
       },
       auditTrail: [
@@ -156,7 +156,7 @@ export function createInitialFraudReports(): FraudReport[] {
         },
         {
           id: 'aud-fp-2',
-          actor: 'Student Reporter',
+          actor: 'Campus Reporter',
           role: 'Citizen',
           action: 'Submitted Fraud Report',
           note: 'Flagged message escalated from Suspicious Content Checker.',
@@ -164,10 +164,10 @@ export function createInitialFraudReports(): FraudReport[] {
         },
         {
           id: 'aud-fp-3',
-          actor: 'Student Reporter',
+          actor: 'Campus Reporter',
           role: 'Citizen',
           action: 'Requested Manual Review (Suspected False Positive)',
-          note: 'Verified official portal.vit.edu URL; requesting analyst review to clear false positive.',
+          note: 'Verified official portal.northbridge-univ.edu URL; requesting analyst review to clear false positive.',
           timestamp: '2026-12-08T08:28:00.000Z',
         },
       ],

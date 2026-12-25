@@ -134,7 +134,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex flex-col justify-between gap-6 bg-white p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-slate-900/8">
               <div className="space-y-4">
                 <div className="text-xs font-medium text-[#0356E8]">
-                  CyberShield · Track 04 Digital Defence & Learning Studio
+                  CyberShield
                 </div>
                 <h1 className="font-display text-3xl font-semibold tracking-tight text-[#0B1020] sm:text-4xl">
                   Learn. Experience. Recognise. Protect.
@@ -535,7 +535,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </StaggerSection>
 
-      {/* Bottom Row: Achievements & Live Track 04 Defence Protocol Bridge */}
+      {/* Bottom Row: Achievements & Live Defence Protocol Bridge */}
       <StaggerSection delay={0.18} className="grid gap-4 lg:grid-cols-2">
         <SpotlightCard className="p-6 space-y-4" accent="amber">
           <div className="flex items-center justify-between">
@@ -578,7 +578,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
               <span className="flex items-center gap-2 font-medium">
                 <Scale className="h-4 w-4 text-[#71DCFF]" />
-                <span>Track 04 · Confidential Surprise & Doomsday UI</span>
+                <span>Live Digital Defence & Triage Protocol</span>
               </span>
               <span className="font-mono tabular-nums text-[#8CF6FF]">
                 {clearedCount} J.A.R.V.I.S. · {unresolvedCount} U.L.T.R.O.N.

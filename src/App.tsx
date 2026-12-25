@@ -266,7 +266,7 @@ export default function App() {
     showToast('Learning progress reset to a fresh baseline.');
   };
 
-  // Track 04 Live Defence Handlers (Preserved Intact)
+  // Live Defence Handlers
   const handleRecordScan = (result: AutomatedScanResult) => {
     setScanHistory((prev) => [result, ...prev.filter((s) => s.id !== result.id)].slice(0, 20));
   };

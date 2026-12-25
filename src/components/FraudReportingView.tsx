@@ -356,7 +356,7 @@ export const FraudReportingView: React.FC<FraudReportingViewProps> = ({
                 type="text"
                 value={suspectedTarget}
                 onChange={(e) => setSuspectedTarget(e.target.value)}
-                placeholder="e.g., kyc-support@okaxis or portal.vit.edu"
+                placeholder="e.g., kyc-support@okaxis or portal.northbridge-univ.edu"
                 className="w-full rounded-xl border border-slate-900/10 bg-[#F4F5F7] px-3 py-2 text-sm text-[#0B1020] placeholder:text-slate-500 focus:border-blue-600 focus:bg-white"
               />
             </div>

@@ -1,6 +1,0 @@
-{
-  "name": "CyberShield",
-  "description": "AI-powered cybersecurity, UPI safety checking, cyber fraud reporting, community threat intelligence, and interactive awareness academy.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

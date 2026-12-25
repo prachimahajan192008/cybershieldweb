@@ -150,7 +150,7 @@ export const DefenceProtocolView: React.FC<DefenceProtocolViewProps> = ({
       <div className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-5 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
           <p className="text-xs font-medium text-blue-700">
-            Track 04 · Cybersecurity & Digital Trust
+            Cybersecurity & Digital Trust
           </p>
           <h1 className="mt-1 font-display text-2xl font-medium tracking-tight text-[#0B1020] sm:text-3xl">
             {t.protocolTitle}
@@ -180,14 +180,14 @@ export const DefenceProtocolView: React.FC<DefenceProtocolViewProps> = ({
         </div>
       </div>
 
-      {/* Interactive Track 04 Verification Guide */}
+      {/* Interactive Verification Guide */}
       <div className="grid gap-3 rounded-2xl border border-slate-900/10 bg-white p-4 shadow-xs sm:grid-cols-3">
         <button
           type="button"
           onClick={onNavigateToChecker}
           className="rounded-xl border border-slate-900/10 bg-[#F4F5F7] p-3.5 text-left transition-colors hover:border-blue-600/40 hover:bg-white"
         >
-          <div className="text-[11px] font-semibold text-blue-700">Step 1 · Phase 1 Rules</div>
+          <div className="text-[11px] font-semibold text-blue-700">Step 1 · Transparent Rules</div>
           <div className="mt-0.5 text-xs font-semibold text-[#0B1020]">
             Scan With Transparent JS Rules
           </div>
@@ -201,7 +201,7 @@ export const DefenceProtocolView: React.FC<DefenceProtocolViewProps> = ({
           className="rounded-xl border border-amber-500/35 bg-amber-50/60 p-3.5 text-left transition-colors hover:border-amber-600/50 hover:bg-amber-50"
         >
           <div className="text-[11px] font-semibold text-amber-800">
-            Step 2 · Confidential Surprise
+            Step 2 · Manual Review Override
           </div>
           <div className="mt-0.5 text-xs font-semibold text-[#0B1020]">
             Review False Positive CS-20261208-FP01
@@ -212,7 +212,7 @@ export const DefenceProtocolView: React.FC<DefenceProtocolViewProps> = ({
         </button>
         <div className="rounded-xl border border-slate-900/10 bg-[#F4F5F7] p-3.5 text-left">
           <div className="text-[11px] font-semibold text-emerald-700">
-            Step 3 · Doomsday UI Update
+            Step 3 · Live Verdict Sync
           </div>
           <div className="mt-0.5 text-xs font-semibold text-[#0B1020]">
             Watch J.A.R.V.I.S. vs U.L.T.R.O.N. Shift
